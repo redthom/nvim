@@ -3,6 +3,10 @@
 --   C:    gdb's native DAP interpreter (config below, needs gdb >= 14)
 return {
   'mfussenegger/nvim-dap',
+  dependencies = {
+    { 'rcarriga/nvim-dap-ui', dependencies = { 'nvim-neotest/nvim-nio' } },
+    'theHamsta/nvim-dap-virtual-text',
+  },
   -- Lazy-load: the plugin is only loaded the first time one of these keys is pressed
   keys = {
     { '<leader>db', function() require('dap').toggle_breakpoint() end, desc = 'DAP toggle breakpoint' },
@@ -12,9 +16,20 @@ return {
     { '<leader>dO', function() require('dap').step_out() end,          desc = 'DAP step out' },
     { '<leader>dr', function() require('dap').repl.open() end,         desc = 'DAP open REPL' },
     { '<leader>dt', function() require('dap').terminate() end,         desc = 'DAP terminate' },
+    { '<leader>du', function() require('dapui').toggle() end,          desc = 'DAP toggle UI' },
+    { '<leader>de', function() require('dapui').eval() end, mode = { 'n', 'v' }, desc = 'DAP eval expression' },
   },
   config = function()
     local dap = require('dap')
+    local dapui = require('dapui')
+
+    dapui.setup()
+    require('nvim-dap-virtual-text').setup({})
+
+    -- Open the UI automatically when a session starts, close it when it ends
+    dap.listeners.after.event_initialized['dapui_config'] = function() dapui.open() end
+    dap.listeners.before.event_terminated['dapui_config'] = function() dapui.close() end
+    dap.listeners.before.event_exited['dapui_config'] = function() dapui.close() end
 
     dap.adapters.gdb = {
       type = 'executable',
