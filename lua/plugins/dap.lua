@@ -1,5 +1,6 @@
 -- Language adapters are registered elsewhere:
 --   Java: nvim-jdtls (lua/plugins/jdtls.lua, after/ftplugin/java.lua)
+--   C:    gdb's native DAP interpreter (config below, needs gdb >= 14)
 return {
   'mfussenegger/nvim-dap',
   -- Lazy-load: the plugin is only loaded the first time one of these keys is pressed
@@ -12,4 +13,49 @@ return {
     { '<leader>dr', function() require('dap').repl.open() end,         desc = 'DAP open REPL' },
     { '<leader>dt', function() require('dap').terminate() end,         desc = 'DAP terminate' },
   },
+  config = function()
+    local dap = require('dap')
+
+    dap.adapters.gdb = {
+      type = 'executable',
+      command = 'gdb',
+      args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
+    }
+
+    local function pick_program()
+      return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+    end
+
+    dap.configurations.c = {
+      {
+        name = 'Launch',
+        type = 'gdb',
+        request = 'launch',
+        program = pick_program,
+        args = function()
+          return vim.split(vim.fn.input('Arguments: '), ' ', { trimempty = true })
+        end,
+        cwd = '${workspaceFolder}',
+        stopAtBeginningOfMainSubprogram = false,
+      },
+      {
+        name = 'Attach to process',
+        type = 'gdb',
+        request = 'attach',
+        program = pick_program,
+        pid = function()
+          return require('dap.utils').pick_process({ filter = vim.fn.input('Process name filter: ') })
+        end,
+        cwd = '${workspaceFolder}',
+      },
+      {
+        name = 'Attach to gdbserver :1234',
+        type = 'gdb',
+        request = 'attach',
+        target = 'localhost:1234',
+        program = pick_program,
+        cwd = '${workspaceFolder}',
+      },
+    }
+  end,
 }
