@@ -95,6 +95,10 @@ V=0.47.0; mkdir -p ~/.local/share/vscode-java-test && cd ~/.local/share/vscode-j
 
 Maven/Gradle projects get JUnit from the build file. For a project without a build tool, put the console-standalone jar in `lib/` (see `java_debugging.md`).
 
+### Per project: C debug builds
+
+Compile with debug info (`-g`, and ideally `-O0`) or gdb can't map the program back to your source. See `c_debugging.md`.
+
 ## First start
 
 1. Clone this config to `~/.config/nvim` and run `nvim`. lazy.nvim installs itself and every plugin at the versions in `lazy-lock.json`.

@@ -1,7 +1,7 @@
 # Neovim Config Overview
 
 How this config is laid out, what each file does, and the order Neovim runs it in.
-For keymaps see `commands.md`. For the Java debugger see `java_debugging.md`.
+For keymaps see `commands.md`. For debugging see `java_debugging.md` and `c_debugging.md`. To set up a new machine see `dependencies.md`.
 
 ## Layout
 
@@ -9,13 +9,14 @@ For keymaps see `commands.md`. For the Java debugger see `java_debugging.md`.
 ~/.config/nvim/
 ├── init.lua                  entry point: loads lazy, enables LSP servers, keymaps, options
 ├── lazy-lock.json            exact plugin versions installed by lazy.nvim (commit this)
+├── docs/                     these notes (README.md is the index)
 ├── lua/
 │   ├── config/
 │   │   └── lazy.lua          installs lazy.nvim and sets the plugin list
 │   ├── java/
 │   │   └── init.lua          starts jdtls: project root, debug/test bundles, test keymaps
 │   └── plugins/              one file per plugin, all loaded by `{ import = "plugins" }`
-│       ├── dap.lua           nvim-dap (debugger) + <leader>d… keymaps
+│       ├── dap.lua           nvim-dap + dap-ui + virtual text, gdb adapter for C, <leader>d… keymaps
 │       ├── jdtls.lua         nvim-jdtls (Java language server + debugger wiring)
 │       ├── mini_icons.lua    icons
 │       ├── mini_statusline.lua  status line
@@ -65,7 +66,7 @@ For keymaps see `commands.md`. For the Java debugger see `java_debugging.md`.
 - **Bootstrap block:** if `lazy.nvim` isn't on disk, it `git clone`s the stable branch. If the clone fails it shows the error and exits.
 - **`vim.opt.rtp:prepend(lazypath)`** puts lazy.nvim on the runtime path so `require("lazy")` can find it.
 - **`spec`** is the plugin list:
-  - `glepnir/zephyr-nvim`: the colorscheme. Its `config` function runs `:colorscheme zephyr`. The commented-out kanagawa lines are other themes you can switch to.
+  - `uhs-robert/oasis.nvim`: the colorscheme. Its `config` function runs `:colorscheme oasis-twilight`. The commented-out lines are other themes (kanagawa, zephyr and the other oasis variants). To switch, uncomment one and comment out the current one.
   - `{ import = "plugins" }`: loads every file in `lua/plugins/`. Each file returns one **plugin spec** (see below).
   - `neovim/nvim-lspconfig`: has no setup of its own. It supplies the default server configs that `vim.lsp.enable` uses.
 
@@ -94,7 +95,7 @@ Also, calling `require('x')` on a plugin that hasn't loaded yet makes lazy load 
   - `plenary.nvim`: required Lua helper library
   - `telescope-fzf-native.nvim`: faster sorting, built with `make`
   - `nvim-web-devicons`: file icons
-- `ripgrep` and `fd` are listed as dependencies, but they're command-line programs, not Neovim plugins. Telescope uses whatever `rg`/`fd` it finds on your `PATH`.
+- Live grep needs `rg` (ripgrep) and find files uses `fd` if it's there. These are command-line programs, not plugins, so they're installed separately (see `dependencies.md`).
 - `config` defines `<leader>ff` (files), `<leader>fg` (live grep), `<leader>fb` (buffers) and `<leader>fh` (help tags).
 
 ### `treesitter.lua`: syntax parsers
@@ -107,8 +108,16 @@ Also, calling `require('x')` on a plugin that hasn't loaded yet makes lazy load 
 
 ### `dap.lua`: debugger (nvim-dap)
 - nvim-dap is the debugger client. It talks to a language-specific **debug adapter** using the Debug Adapter Protocol (DAP).
-- `keys` sets the `<leader>d…` mappings (breakpoint, continue, step over/into/out, REPL, terminate). Each mapping is a small function that calls `require('dap')`, so the plugin only loads the first time you press one.
-- This file doesn't set up any adapters. Each language's adapter is set up elsewhere (Java: `jdtls.lua`).
+- Dependencies:
+  - `nvim-dap-ui` (needs `nvim-nio`): panels for scopes, breakpoints, call stack, watches, REPL and program console.
+  - `nvim-dap-virtual-text`: shows variable values inline while stopped.
+- `keys` sets the `<leader>d…` mappings (breakpoint, continue, step over/into/out, REPL, terminate, toggle UI, eval). Each mapping is a small function that calls `require('dap')` or `require('dapui')`, so the plugin only loads the first time you press one.
+- `config` (runs when the plugin loads):
+  - sets up dap-ui and virtual text,
+  - adds listeners that open dap-ui when a session starts and close it when the program terminates or exits,
+  - registers a `gdb` adapter that runs `gdb --interpreter=dap` (gdb ≥ 14 has DAP built in, so no separate adapter is needed),
+  - defines three C configurations: **Launch** (asks for the executable and arguments), **Attach to process** (pick a running process) and **Attach to gdbserver :1234**.
+- The Java adapter isn't set up here. nvim-jdtls registers it (see `jdtls.lua`).
 
 ### `jdtls.lua`: Java support (nvim-jdtls)
 - Installs `mfussenegger/nvim-jdtls`. It's lazy-loaded when you open a Java file (`ft = 'java'`) and depends on nvim-dap, so nvim-dap loads first.
@@ -142,7 +151,7 @@ Files in `after/ftplugin/` run **after** Neovim's built-in settings for that fil
    - If it finds neither, jdtls doesn't start for that file.
 3. **Collects bundles**, the extension jars that jdtls loads:
    - java-debug (`~/.local/share/java-debug/com.microsoft.java.debug.plugin-*.jar`), used for debugging.
-   - vscode-java-test (`~/.local/share/vscode-java-test/extension/server/*.jar`), used for running tests. It leaves out `com.microsoft.java.test.runner-jar-with-dependencies.jar` and `jacocoagent.jar`, as nvim-jdtls says to.
+   - vscode-java-test (`~/.local/share/vscode-java-test/extension/server/*.jar`), used for running tests. It leaves out `com.microsoft.java.test.runner-jar-with-dependencies.jar` and `jacocoagent.jar`, as nvim-jdtls says to, and the `org.objectweb.asm*` jars, because jdtls already ships them and loading them twice makes it fail.
    - A missing bundle gives one warning per session. Everything else keeps working.
 4. **Settings:**
    - Every project: jdtls doesn't write `.project`/`.classpath` files into your project.
@@ -165,8 +174,10 @@ Full install instructions for a fresh machine: `dependencies.md`.
 | vscode-java-test | `~/.local/share/vscode-java-test/` | Running JUnit tests |
 | JUnit console-standalone jar | `<project>/lib/` (plain projects only) | JUnit on the classpath |
 | lua-language-server, clangd | on `PATH` | `vim.lsp.enable` |
+| gdb ≥ 14 | on `PATH` | C debugging (`dap.lua`) |
 | ripgrep (`rg`), fd | on `PATH` | telescope |
-| `make`, a C compiler | on `PATH` | building telescope-fzf-native |
+| `make`, a C compiler | on `PATH` | building telescope-fzf-native and treesitter parsers |
+| tree-sitter CLI | on `PATH` | nvim-treesitter compiling parsers |
 | Java (JDK) | on `PATH` | jdtls and running/debugging programs |
 
 ## Notes

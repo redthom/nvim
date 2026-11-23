@@ -1,6 +1,6 @@
 -- Java support: starts jdtls (via nvim-jdtls) with debugging and JUnit test bundles.
 -- Called from after/ftplugin/java.lua for every Java buffer.
--- All external tools are installed by hand (no Mason); see java_debugging.md.
+-- All external tools are installed by hand (no Mason); see docs/dependencies.md.
 local M = {}
 
 local data = vim.fn.expand('~/.local/share')

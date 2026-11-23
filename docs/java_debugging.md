@@ -1,7 +1,7 @@
 # Debugging Java in Neovim
 
 Uses **nvim-dap** (debugger client), **nvim-jdtls** (Java language server integration), and the **java-debug** and **vscode-java-test** extensions that run inside jdtls. JUnit tests are covered under "Running JUnit tests".
-How they're wired together is covered in `config_overview.md`.
+How they're wired together is covered in `config_overview.md`. Install steps for all the tools are in `dependencies.md`.
 
 ## Before you start
 
@@ -13,7 +13,7 @@ How they're wired together is covered in `config_overview.md`.
   └── src/
       └── Main.java
   ```
-- **The java-debug jar must exist.** If you see `java-debug jar not found ... (debugging disabled)` when you open a Java file, install it:
+- **The java-debug jar must exist.** If you see `java-debug jar not found ... (debugging and tests disabled)` when you open a Java file, install it:
   ```sh
   mkdir -p ~/.local/share/java-debug && curl -fLo ~/.local/share/java-debug/com.microsoft.java.debug.plugin-0.53.1.jar \
     https://repo1.maven.org/maven2/com/microsoft/java/com.microsoft.java.debug.plugin/0.53.1/com.microsoft.java.debug.plugin-0.53.1.jar
@@ -27,12 +27,13 @@ How they're wired together is covered in `config_overview.md`.
 2. Move to a line and press `<leader>db` (`<space>db`) to set a breakpoint. A `B` appears in the left column.
 3. Press `<leader>dc` to start.
    - If the project has more than one `main` method, pick one from the list.
-   - The program starts in a terminal split. Its `System.out` output shows up there, not in the REPL.
-4. When it hits the breakpoint, the current line is highlighted (`→` in the left column). Now you can:
+   - The dap-ui panels open (scopes, breakpoints, call stack, watches on the left; REPL and console at the bottom).
+   - The program's `System.out` output shows up in the console panel, not in the REPL.
+4. When it hits the breakpoint, the current line is highlighted (`→` in the left column) and variable values appear inline next to the code. Now you can:
    - step with `<leader>do` / `<leader>di` / `<leader>dO`
-   - inspect variables in the REPL (`<leader>dr`)
+   - inspect variables in the scopes panel, with `<leader>de` on an expression, or in the REPL (`<leader>dr`)
    - press `<leader>dc` to run to the next breakpoint
-5. `<leader>dt` stops the program. Otherwise the session ends when `main` returns.
+5. `<leader>dt` stops the program. Otherwise the session ends when `main` returns. Either way the dap-ui panels close.
 
 ## Keymaps
 
@@ -45,6 +46,8 @@ How they're wired together is covered in `config_overview.md`.
 | `<leader>dO` | Step **out**: run until the current method returns |
 | `<leader>dr` | Open the debug REPL |
 | `<leader>dt` | Stop (terminate) the program |
+| `<leader>du` | Open/close the dap-ui panels |
+| `<leader>de` | Show the value of the expression under the cursor (or the selection) in a float |
 
 ## Commands
 
@@ -120,7 +123,7 @@ myproject/
 | `<leader>ts` | Jump between a test and the class it tests |
 | `<leader>tg` | Generate tests for the current class |
 
-Results appear in the DAP REPL (`<leader>dr`): `✓` means passed, and `✗` means failed, followed by the assertion message and stack trace. Program output goes to the `[dap-terminal]` split.
+Results appear in the DAP REPL (`<leader>dr`): `✓` means passed, and `✗` means failed, followed by the assertion message and stack trace. Program output goes to the dap-ui console panel.
 
 ## Special breakpoints
 
@@ -168,19 +171,14 @@ Open it with `<leader>dr`, then go into insert mode in the REPL window.
   | `.exit` | Close the REPL |
   | `.help` | List all commands |
 
-## Hover to inspect a variable
+## Inspecting values
 
-While stopped, put the cursor on a variable and run:
+While stopped:
 
-```vim
-:lua require('dap.ui.widgets').hover()
-```
-
-A popup shows the value. For objects, press `<CR>` on a field to expand it. You can map this if you use it often, e.g. add this to the `keys` in `lua/plugins/dap.lua`:
-
-```lua
-{ '<leader>dh', function() require('dap.ui.widgets').hover() end, desc = 'DAP hover value' },
-```
+- The **scopes** panel (top left in dap-ui) lists every variable in the current frame. Press `<CR>` on an object to expand it.
+- Values are also shown inline at the end of each line (nvim-dap-virtual-text).
+- `<leader>de` on a variable, or on a visual selection like `list.size()`, shows its value in a float. Press `<leader>de` again to jump into the float and expand fields.
+- To keep an eye on an expression, add it in the **watches** panel (go to the panel, press `i`, type the expression).
 
 ## Passing program arguments
 

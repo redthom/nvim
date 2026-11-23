@@ -10,6 +10,7 @@ Leader is `<space>`. Local leader is `\`.
 | `<space>x` | n | Run current line as Lua |
 | `<space>x` | v | Run selected lines as Lua |
 | `<Esc>` | n | Clear search highlight |
+| `gd` | n | Go to definition (LSP) |
 
 ## Telescope (`<leader>f…`)
 
@@ -22,7 +23,7 @@ Leader is `<space>`. Local leader is `\`.
 
 Inside a picker: `<C-n>`/`<C-p>` move, `<CR>` open, `<C-x>` split, `<C-v>` vsplit, `<C-t>` tab, `<Esc>` close.
 
-## LSP (built-in Neovim defaults, active for `lua_ls` and `jdtls`)
+## LSP (built-in Neovim defaults, active for `lua_ls`, `clangd` and `jdtls`)
 
 | Key | What it does |
 |---|---|
@@ -31,7 +32,6 @@ Inside a picker: `<C-n>`/`<C-p>` move, `<CR>` open, `<C-x>` split, `<C-v>` vspli
 | `gra` | Code action (n/v) |
 | `grr` | List references |
 | `gri` | Go to implementation |
-| `gd` | Go to definition |
 | `grt` | Go to type definition |
 | `gO` | Document symbols |
 | `<C-s>` (insert) | Signature help |
@@ -43,7 +43,8 @@ Inside a picker: `<C-n>`/`<C-p>` move, `<CR>` open, `<C-x>` split, `<C-v>` vspli
 
 ## Debugger — nvim-dap (`<leader>d…`)
 
-Java is set up via nvim-jdtls; full guide in `java_debugging.md`.
+Java is set up via nvim-jdtls (full guide in `java_debugging.md`). C uses gdb's built-in DAP mode (guide in `c_debugging.md`).
+The nvim-dap-ui panels open when a session starts and close when it ends. Variable values are shown inline next to the code (nvim-dap-virtual-text).
 
 | Key | What it does |
 |---|---|
@@ -54,6 +55,8 @@ Java is set up via nvim-jdtls; full guide in `java_debugging.md`.
 | `<leader>dO` | Step out |
 | `<leader>dr` | Open debug REPL |
 | `<leader>dt` | Terminate the program |
+| `<leader>du` | Toggle the dap-ui panels |
+| `<leader>de` | Evaluate the expression under the cursor / selection in a float (n/v) |
 | `:DapClearBreakpoints` | Remove all breakpoints |
 | `:JdtUpdateHotcode` | Apply saved code changes to the running Java program |
 
