@@ -156,6 +156,8 @@ Files in `after/ftplugin/` run **after** Neovim's built-in settings for that fil
 
 ## External tools this config expects (installed manually, no Mason)
 
+Full install instructions for a fresh machine: `dependencies.md`.
+
 | Tool | Location | Used by |
 |---|---|---|
 | jdtls | `~/.local/share/jdtls/` | `lua/java/init.lua` |
