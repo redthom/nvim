@@ -14,6 +14,13 @@ local excluded_test_jars = {
   ['jacocoagent.jar'] = true,
 }
 
+-- jdtls already ships these bundles; loading them again fails with
+-- "A bundle is already installed with the name org.objectweb.asm...".
+local function is_excluded(jar)
+  local name = vim.fs.basename(jar)
+  return excluded_test_jars[name] or name:find('^org%.objectweb%.asm') ~= nil
+end
+
 local build_markers = {
   'pom.xml', 'mvnw',
   'build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts', 'gradlew',
@@ -43,7 +50,7 @@ local function bundles()
   end
 
   local test_jars = vim.tbl_filter(function(jar)
-    return not excluded_test_jars[vim.fs.basename(jar)]
+    return not is_excluded(jar)
   end, vim.fn.glob(java_test_dir .. '/*.jar', true, true))
   if #test_jars == 0 then
     warn_once('test', 'vscode-java-test jars not found in ' .. java_test_dir .. ' (running tests disabled)')
