@@ -5,6 +5,7 @@ return {
   config = function()
     local treesitter = require('nvim-treesitter')
     treesitter.install({
+      'c',
       'go',
       'java',
       'lua',

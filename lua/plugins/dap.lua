@@ -1,6 +1,7 @@
 -- Language adapters are registered elsewhere:
 --   Java: nvim-jdtls (lua/plugins/jdtls.lua, after/ftplugin/java.lua)
 --   C:    gdb's native DAP interpreter (config below, needs gdb >= 14)
+--   STM32: same, with arm-none-eabi-gdb + OpenOCD (lua/stm32/init.lua)
 return {
   'mfussenegger/nvim-dap',
   dependencies = {
@@ -37,6 +38,15 @@ return {
       args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
     }
 
+    -- STM32: same native DAP mode, but with the ARM gdb (see lua/stm32/init.lua)
+    dap.adapters.arm_gdb = function(callback)
+      callback({
+        type = 'executable',
+        command = require('stm32').gdb(),
+        args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
+      })
+    end
+
     local function pick_program()
       return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
     end
@@ -69,6 +79,15 @@ return {
         request = 'attach',
         target = 'localhost:1234',
         program = pick_program,
+        cwd = '${workspaceFolder}',
+      },
+      {
+        -- Start OpenOCD first (<leader>ef flashes + serves, <leader>es only serves)
+        name = 'STM32: attach to OpenOCD :3333',
+        type = 'arm_gdb',
+        request = 'attach',
+        target = 'localhost:3333',
+        program = function() return require('stm32').pick_elf() end,
         cwd = '${workspaceFolder}',
       },
     }

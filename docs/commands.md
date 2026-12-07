@@ -60,6 +60,16 @@ The nvim-dap-ui panels open when a session starts and close when it ends. Variab
 | `:DapClearBreakpoints` | Remove all breakpoints |
 | `:JdtUpdateHotcode` | Apply saved code changes to the running Java program |
 
+## STM32 / OpenOCD (`<leader>e…`, only in projects with a `.ioc` or `openocd.cfg`)
+
+Full guide in `stm32.md`. Debug with the normal `<leader>d…` keys and pick **STM32: attach to OpenOCD :3333**.
+
+| Key | What it does |
+|---|---|
+| `<leader>ef` | Flash the `.elf`, reset, keep OpenOCD running as gdb server (`:OpenOCDFlash`) |
+| `<leader>es` | Start OpenOCD without flashing (`:OpenOCD`) |
+| `<leader>eq` | Stop OpenOCD (`:OpenOCDStop`) |
+
 ## Java tests — JUnit (`<leader>t…`, Java buffers only)
 
 Setup and project layouts are in `java_debugging.md` ("Running JUnit tests").
@@ -78,7 +88,7 @@ Setup and project layouts are in `java_debugging.md` ("Running JUnit tests").
 |---|---|
 | `:Lazy` | Open lazy.nvim UI (`U` update, `S` sync, `X` clean, `q` quit) |
 | `:Lazy sync` | Install/update/clean plugins to match spec |
-| `:TSUpdate` | Update treesitter parsers (go, java, lua, python, rust) |
+| `:TSUpdate` | Update treesitter parsers (c, go, java, lua, python, rust) |
 | `:TSInstall <lang>` | Install a new parser |
 | `:checkhealth` | Diagnose setup problems |
 

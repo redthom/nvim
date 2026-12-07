@@ -20,6 +20,8 @@ Commands are for Fedora (`dnf`). Versions in brackets are what's known to work.
 | lua-language-server [3.19] | Lua LSP | `PATH` |
 | clangd | C/C++ LSP | `PATH` |
 | gdb ≥ 14 | C debugging (native DAP mode) | `PATH` |
+| arm-none-eabi-gcc + newlib | STM32 builds, clangd `--query-driver` | `PATH` |
+| openocd | STM32 flashing / gdb server | `PATH` |
 | JDK ≥ 21 | running jdtls, compiling/running Java | `PATH` (`java`) |
 | jdtls [1.60] | Java LSP | `~/.local/share/jdtls/` |
 | java-debug [0.53.1] | Java debugging and running tests | `~/.local/share/java-debug/` |
@@ -33,10 +35,12 @@ The last three paths are hard-coded in `lua/java/init.lua`.
 
 ```sh
 sudo dnf install neovim git curl tar unzip make gcc ripgrep fd-find tree-sitter-cli \
-  wl-clipboard clang-tools-extra gdb java-21-openjdk-devel
+  wl-clipboard clang-tools-extra gdb java-21-openjdk-devel \
+  arm-none-eabi-gcc-cs arm-none-eabi-newlib openocd
 ```
 
 - `clang-tools-extra` provides `clangd`.
+- Fedora's `gdb` debugs ARM bare-metal targets too, so there's no separate `arm-none-eabi-gdb` package. If you install the Arm GNU Toolchain instead, its `arm-none-eabi-gdb` is used automatically (it must be ≥ 14). For OpenOCD USB access, see the udev note in `stm32.md`.
 - Use `xclip` instead of `wl-clipboard` on X11.
 - Check the Neovim version with `nvim --version`. If the packaged one is older than 0.12, use the release tarball from <https://github.com/neovim/neovim/releases>.
 - If `tree-sitter-cli` isn't packaged or is older than 0.26, get the binary from <https://github.com/tree-sitter/tree-sitter/releases> and put it in `~/.local/bin/`.
@@ -102,7 +106,7 @@ Compile with debug info (`-g`, and ideally `-O0`) or gdb can't map the program b
 ## First start
 
 1. Clone this config to `~/.config/nvim` and run `nvim`. lazy.nvim installs itself and every plugin at the versions in `lazy-lock.json`.
-2. Treesitter parsers (go, java, lua, python, rust) compile in the background on first start.
+2. Treesitter parsers (c, go, java, lua, python, rust) compile in the background on first start.
 3. Restart Neovim, then check:
    ```vim
    :checkhealth
