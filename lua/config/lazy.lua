@@ -33,7 +33,7 @@ require("lazy").setup({
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-night") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-moonlight") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-midnight") end },
-    --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-abyss") end },
+    { "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-abyss") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-starlight") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-desert") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-sol") end },
@@ -44,7 +44,7 @@ require("lazy").setup({
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-mirage") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-lagoon") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-luna") end },
-    { "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-twilight") end },
+    --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-twilight") end },
     --{ "uhs-robert/oasis.nvim", config = function() vim.cmd("colorscheme oasis-rose") end },
 
     { import = "plugins" },
