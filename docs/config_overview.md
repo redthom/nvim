@@ -15,6 +15,8 @@ For keymaps see `commands.md`. For debugging see `java_debugging.md` and `c_debu
 │   │   └── lazy.lua          installs lazy.nvim and sets the plugin list
 │   ├── java/
 │   │   └── init.lua          starts jdtls: project root, debug/test bundles, test keymaps
+│   ├── stm32/
+│   │   └── init.lua          STM32 projects: .elf picking, OpenOCD start/flash/stop, <leader>e… keymaps
 │   └── plugins/              one file per plugin, all loaded by `{ import = "plugins" }`
 │       ├── dap.lua           nvim-dap + dap-ui + virtual text, gdb adapter for C, <leader>d… keymaps
 │       ├── jdtls.lua         nvim-jdtls (Java language server + debugger wiring)
@@ -23,9 +25,10 @@ For keymaps see `commands.md`. For debugging see `java_debugging.md` and `c_debu
 │       ├── telescope.lua     fuzzy finder + <leader>f… keymaps
 │       └── treesitter.lua    syntax parsers
 ├── lsp/
+│   ├── clangd.lua            clangd --query-driver for arm-none-eabi headers
 │   └── lua_ls.lua            settings for the Lua language server
 ├── after/ftplugin/           per-filetype settings, run when a file of that type opens
-│   ├── c.lua
+│   ├── c.lua                 C settings + calls require('stm32').attach()
 │   ├── gitcommit.lua
 │   ├── java.lua              Java settings + calls require('java').attach()
 │   ├── lua.lua
@@ -101,7 +104,7 @@ Also, calling `require('x')` on a plugin that hasn't loaded yet makes lazy load 
 ### `treesitter.lua`: syntax parsers
 - `lazy = false`: loads at startup.
 - `build = ':TSUpdate'` updates the parsers whenever the plugin itself updates.
-- `config` installs parsers for go, java, lua, python and rust. Neovim uses them for syntax highlighting and other syntax-aware features.
+- `config` installs parsers for c, go, java, lua, python and rust. Neovim uses them for syntax highlighting and other syntax-aware features.
 
 ### `mini_icons.lua` / `mini_statusline.lua`
 - `opts = {}` runs each plugin's `setup()` with its default settings. mini.statusline draws the bottom bar (mode, git info, diagnostics, file info, cursor position).
@@ -116,7 +119,8 @@ Also, calling `require('x')` on a plugin that hasn't loaded yet makes lazy load 
   - sets up dap-ui and virtual text,
   - adds listeners that open dap-ui when a session starts and close it when the program terminates or exits,
   - registers a `gdb` adapter that runs `gdb --interpreter=dap` (gdb ≥ 14 has DAP built in, so no separate adapter is needed),
-  - defines three C configurations: **Launch** (asks for the executable and arguments), **Attach to process** (pick a running process) and **Attach to gdbserver :1234**.
+  - defines four C configurations: **Launch** (asks for the executable and arguments), **Attach to process** (pick a running process), **Attach to gdbserver :1234** and **STM32: attach to OpenOCD :3333**,
+  - registers an `arm_gdb` adapter (same DAP mode, but `arm-none-eabi-gdb` when installed) for the STM32 configuration. See `stm32.md`.
 - The Java adapter isn't set up here. nvim-jdtls registers it (see `jdtls.lua`).
 
 ### `jdtls.lua`: Java support (nvim-jdtls)
@@ -134,7 +138,7 @@ Files in `after/ftplugin/` run **after** Neovim's built-in settings for that fil
 
 | File | Settings |
 |---|---|
-| `c.lua` | 4-space indent, line numbers |
+| `c.lua` | 4-space indent, line numbers, **and** `require('stm32').attach()` (OpenOCD keys, only in STM32 projects) |
 | `lua.lua` | 2-space indent, line numbers |
 | `markdown.lua` | 4-space indent, spell check, soft line wrap, line numbers |
 | `gitcommit.lua` | guide columns at 51 and 73 (subject/body length), spell check |
